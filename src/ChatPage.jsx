@@ -8,15 +8,20 @@ import {
   ScrollArea,
   Stack,
   Text,
-  TextInput,
   Title,
 } from "@mantine/core";
-import { useQuery } from "@tanstack/react-query";
-import { useCallback, useSyncExternalStore } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { useAuthStore } from "./authStore.js";
-import { chatCollectionQuery } from "./chatQueries.js";
+import {
+  cacheMessage,
+  chatCollectionQuery,
+  chatMessagesQuery,
+  refreshMessages,
+} from "./chatQueries.js";
 import { useChatStore } from "./chatStore.js";
+import MessageForm from "./MessageForm.jsx";
 
 const ChannelList = ({ channels, activeChannelId, onSelect }) => (
   <Paper component="nav" aria-label="Каналы" withBorder p="md" radius="md">
@@ -57,16 +62,7 @@ const ChannelChat = ({ channel, messages }) => (
         )}
       </ScrollArea.Autosize>
 
-      <Group
-        key={channel.id}
-        component="form"
-        align="end"
-        mt="auto"
-        onSubmit={(event) => event.preventDefault()}
-      >
-        <TextInput label="Новое сообщение" name="body" autoComplete="off" flex={1} />
-        <Button type="submit" disabled>Отправить</Button>
-      </Group>
+      <MessageForm key={channel.id} channelId={channel.id} />
     </Stack>
   </Paper>
 );
@@ -95,7 +91,21 @@ const ChatPage = ({ socket }) => {
   const activeChannelId = useChatStore((state) => state.activeChannelId);
   const selectChannel = useChatStore((state) => state.selectChannel);
   const channelsQuery = useQuery(chatCollectionQuery("channels", { username, token }));
-  const messagesQuery = useQuery(chatCollectionQuery("messages", { username, token }));
+  const messagesQuery = useQuery(chatMessagesQuery({ username, token }));
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const onMessage = (message) => cacheMessage(queryClient, username, message);
+    const onConnect = () => refreshMessages(queryClient, username);
+
+    socket.on("newMessage", onMessage);
+    socket.on("connect", onConnect);
+
+    return () => {
+      socket.off("newMessage", onMessage);
+      socket.off("connect", onConnect);
+    };
+  }, [socket, username, queryClient]);
 
   const { data: channels } = channelsQuery;
   const { data: messages } = messagesQuery;
