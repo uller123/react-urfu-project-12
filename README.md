@@ -7,6 +7,8 @@
 Учебный проект Хекслета: https://ru.hexlet.io/
 Как это должно работать: https://files.hexlet.app/a/ose685
 
+[Открыть чат на Railway](https://hexlet-chat-uller123-production.up.railway.app/)
+
 
 ## Стек
 
