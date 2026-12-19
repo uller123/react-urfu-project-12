@@ -19,11 +19,21 @@
 ```bash
 git clone https://github.com/uller123/react-urfu-project-12.git
 cd react-urfu-project-12
+npm ci
 ```
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+Для запуска собранного приложения выполните две команды.
+
+```bash
+npm run build
+npm start
+```
+
+Те же команды доступны как `make build` и `make start`. Сервер отдаёт приложение по адресу `http://localhost:5001`.
+
+Во время разработки запустите сервер через `npm start`, а в другом терминале выполните `npm run dev`. Vite откроет приложение на `http://localhost:5002` и проксирует запросы к API и Socket.IO на сервер.
 
 ---
 

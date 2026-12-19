@@ -1,0 +1,31 @@
+import { useCallback, useSyncExternalStore } from "react";
+
+const App = ({ socket }) => {
+  const subscribe = useCallback(
+    (onConnectionChange) => {
+      socket.on("connect", onConnectionChange);
+      socket.on("disconnect", onConnectionChange);
+
+      return () => {
+        socket.off("connect", onConnectionChange);
+        socket.off("disconnect", onConnectionChange);
+      };
+    },
+    [socket],
+  );
+
+  const isConnected = useSyncExternalStore(
+    subscribe,
+    () => socket.connected,
+    () => false,
+  );
+
+  return (
+    <main>
+      <h1>Чат Хекслета</h1>
+      <p role="status">{isConnected ? "Подключено" : "Подключение к чату…"}</p>
+    </main>
+  );
+};
+
+export default App;
