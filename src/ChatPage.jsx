@@ -1,5 +1,4 @@
 import { useCallback, useSyncExternalStore } from "react";
-import { Link } from "react-router";
 
 const ChatPage = ({ socket }) => {
   const subscribe = useCallback(
@@ -25,7 +24,6 @@ const ChatPage = ({ socket }) => {
     <main>
       <h1>Чат Хекслета</h1>
       <p role="status">{isConnected ? "Подключено" : "Подключение к чату…"}</p>
-      <Link to="/login">Войти</Link>
     </main>
   );
 };
