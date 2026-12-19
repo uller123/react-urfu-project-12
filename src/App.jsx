@@ -1,31 +1,15 @@
-import { useCallback, useSyncExternalStore } from "react";
+import { Route, Routes } from "react-router";
 
-const App = ({ socket }) => {
-  const subscribe = useCallback(
-    (onConnectionChange) => {
-      socket.on("connect", onConnectionChange);
-      socket.on("disconnect", onConnectionChange);
+import ChatPage from "./ChatPage.jsx";
+import LoginPage from "./LoginPage.jsx";
+import NotFoundPage from "./NotFoundPage.jsx";
 
-      return () => {
-        socket.off("connect", onConnectionChange);
-        socket.off("disconnect", onConnectionChange);
-      };
-    },
-    [socket],
-  );
-
-  const isConnected = useSyncExternalStore(
-    subscribe,
-    () => socket.connected,
-    () => false,
-  );
-
-  return (
-    <main>
-      <h1>Чат Хекслета</h1>
-      <p role="status">{isConnected ? "Подключено" : "Подключение к чату…"}</p>
-    </main>
-  );
-};
+const App = ({ socket }) => (
+  <Routes>
+    <Route path="/" element={<ChatPage socket={socket} />} />
+    <Route path="/login" element={<LoginPage />} />
+    <Route path="*" element={<NotFoundPage />} />
+  </Routes>
+);
 
 export default App;
