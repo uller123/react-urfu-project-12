@@ -1,10 +1,15 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-const NotFoundPage = () => (
-  <main>
-    <h1>404 — Страница не найдена</h1>
-    <Link to="/">На главную</Link>
-  </main>
-);
+const NotFoundPage = () => {
+  const { t } = useTranslation();
+
+  return (
+    <main>
+      <h1>{t("notFound.title")}</h1>
+      <Link to="/">{t("notFound.home")}</Link>
+    </main>
+  );
+};
 
 export default NotFoundPage;

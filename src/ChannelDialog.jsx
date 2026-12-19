@@ -1,6 +1,7 @@
 import { Button, Group, Modal, Stack, Text, TextInput } from "@mantine/core";
 import { hasLength, useForm } from "@mantine/form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 import { useAuthStore } from "./authStore.js";
 import {
@@ -13,32 +14,34 @@ import {
 } from "./chatQueries.js";
 import { useChatStore } from "./chatStore.js";
 
-const validateLength = hasLength({ min: 3, max: 20 }, "От 3 до 20 символов");
+const nameRange = { min: 3, max: 20 };
 
 const operations = {
   create: {
-    title: "Добавить канал",
+    titleKey: "channels.add",
     run: (token, _id, name) => createChannel(token, name),
   },
   rename: {
-    title: "Переименовать канал",
+    titleKey: "channels.renameTitle",
     run: renameChannel,
   },
   remove: {
-    title: "Удалить канал",
+    titleKey: "channels.removeTitle",
     run: deleteChannel,
   },
 };
 
 const ChannelDialog = ({ dialog, channel, channels }) => {
+  const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
   const username = useAuthStore((state) => state.username);
   const selectChannel = useChatStore((state) => state.selectChannel);
   const closeDialog = useChatStore((state) => state.closeDialog);
   const queryClient = useQueryClient();
   const { type, channelId } = dialog;
-  const { title, run } = operations[type];
+  const { titleKey, run } = operations[type];
   const isRemoving = type === "remove";
+  const validateLength = hasLength(nameRange, t("validation.lengthRange", nameRange));
 
   const form = useForm({
     initialValues: { name: channel?.name ?? "" },
@@ -51,7 +54,7 @@ const ChannelDialog = ({ dialog, channel, channels }) => {
         const duplicate = channels.some((item) =>
           item.id !== channelId && item.name.toLowerCase() === name,
         );
-        return duplicate ? "Канал с таким именем уже существует" : null;
+        return duplicate ? t("channels.duplicate") : null;
       },
     },
   });
@@ -92,21 +95,21 @@ const ChannelDialog = ({ dialog, channel, channels }) => {
     <Modal
       opened
       onClose={requestClose}
-      title={title}
+      title={t(titleKey)}
       centered
       closeOnEscape={!mutation.isPending}
       closeOnClickOutside={!mutation.isPending}
       withCloseButton={!mutation.isPending}
-      closeButtonProps={{ "aria-label": "Закрыть" }}
+      closeButtonProps={{ "aria-label": t("actions.close") }}
     >
       <Stack component="form" onSubmit={isRemoving ? confirmRemoval : form.onSubmit(submit)}>
         {isRemoving ? (
           <Text style={{ overflowWrap: "anywhere" }}>
-            Удалить канал «{channel.name}» и все его сообщения?
+            {t("channels.removeConfirmation", { name: channel.name })}
           </Text>
         ) : (
           <TextInput
-            label="Имя канала"
+            label={t("channels.name")}
             name="name"
             autoComplete="off"
             data-autofocus
@@ -115,11 +118,11 @@ const ChannelDialog = ({ dialog, channel, channels }) => {
           />
         )}
         {mutation.isError && (
-          <Text role="alert" c="red">Не удалось изменить канал. Попробуйте ещё раз.</Text>
+          <Text role="alert" c="red">{t("channels.changeFailed")}</Text>
         )}
         <Group justify="flex-end">
           <Button type="button" variant="default" disabled={mutation.isPending} onClick={requestClose}>
-            Отменить
+            {t("actions.cancel")}
           </Button>
           <Button
             type="submit"
@@ -127,7 +130,7 @@ const ChannelDialog = ({ dialog, channel, channels }) => {
             data-autofocus={isRemoving || undefined}
             loading={mutation.isPending}
           >
-            {isRemoving ? "Удалить" : "Отправить"}
+            {t(isRemoving ? "actions.remove" : "actions.send")}
           </Button>
         </Group>
       </Stack>

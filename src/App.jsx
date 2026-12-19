@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes } from "react-router";
 
 import AppHeader from "./AppHeader.jsx";
@@ -8,10 +9,12 @@ import NotFoundPage from "./NotFoundPage.jsx";
 import SignupPage from "./SignupPage.jsx";
 
 const App = ({ socket }) => {
+  const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
 
   return (
     <>
+      <title>{t("app.title")}</title>
       <AppHeader />
       <Routes>
         <Route

@@ -12,6 +12,7 @@ import {
 } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useTranslation } from "react-i18next";
 
 import { useAuthStore } from "./authStore.js";
 import ChannelDialog from "./ChannelDialog.jsx";
@@ -26,36 +27,41 @@ import {
 import { useChatStore } from "./chatStore.js";
 import MessageForm from "./MessageForm.jsx";
 
-const ChannelChat = ({ channel, messages }) => (
-  <Paper component="section" aria-label="Чат" withBorder p="md" radius="md">
-    <Stack mih={360}>
-      <Title order={2} size="h3" style={{ overflowWrap: "anywhere" }}># {channel.name}</Title>
+const ChannelChat = ({ channel, messages }) => {
+  const { t } = useTranslation();
 
-      <ScrollArea.Autosize mah={440} scrollbars="y" offsetScrollbars="present">
-        {messages.length > 0 ? (
-          <List
-            listStyleType="none"
-            spacing="sm"
-            style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}
-          >
-            {messages.map(({ id, username, body }) => (
-              <List.Item key={id}>
-                <Text span fw={600}>{username}</Text>{" "}
-                <Text span>{body}</Text>
-              </List.Item>
-            ))}
-          </List>
-        ) : (
-          <Text c="dimmed">В этом канале пока нет сообщений</Text>
-        )}
-      </ScrollArea.Autosize>
+  return (
+    <Paper component="section" aria-label={t("chat.region")} withBorder p="md" radius="md">
+      <Stack mih={360}>
+        <Title order={2} size="h3" style={{ overflowWrap: "anywhere" }}>{t("channels.nameFormat", { name: channel.name })}</Title>
 
-      <MessageForm key={channel.id} channelId={channel.id} />
-    </Stack>
-  </Paper>
-);
+        <ScrollArea.Autosize mah={440} scrollbars="y" offsetScrollbars="present">
+          {messages.length > 0 ? (
+            <List
+              listStyleType="none"
+              spacing="sm"
+              style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}
+            >
+              {messages.map(({ id, username, body }) => (
+                <List.Item key={id}>
+                  <Text span fw={600}>{username}</Text>{" "}
+                  <Text span>{body}</Text>
+                </List.Item>
+              ))}
+            </List>
+          ) : (
+            <Text c="dimmed">{t("chat.emptyMessages")}</Text>
+          )}
+        </ScrollArea.Autosize>
+
+        <MessageForm key={channel.id} channelId={channel.id} />
+      </Stack>
+    </Paper>
+  );
+};
 
 const ChatPage = ({ socket }) => {
+  const { t } = useTranslation();
   const subscribe = useCallback(
     (onConnectionChange) => {
       socket.on("connect", onConnectionChange);
@@ -125,23 +131,23 @@ const ChatPage = ({ socket }) => {
   return (
     <Container component="main" size="xl" py="xl">
       <Group justify="space-between" mb="lg">
-        <Title order={1}>Чат Хекслета</Title>
+        <Title order={1}>{t("app.title")}</Title>
         <Text role="status" c="dimmed">
-          {isConnected ? "Подключено" : "Подключение к чату…"}
+          {t(isConnected ? "chat.connected" : "chat.connecting")}
         </Text>
       </Group>
       {loadFailed && (
         <Stack align="start">
-          <Text role="alert" c="red">Не удалось загрузить данные чата</Text>
+          <Text role="alert" c="red">{t("chat.loadFailed")}</Text>
           <Button
             onClick={retryLoad}
             loading={channelsQuery.isFetching || messagesQuery.isFetching}
           >
-            Повторить
+            {t("actions.retry")}
           </Button>
         </Stack>
       )}
-      {!loadFailed && isLoading && <Text role="status">Загружаем данные чата…</Text>}
+      {!loadFailed && isLoading && <Text role="status">{t("chat.loading")}</Text>}
       {!isLoading && (
         <Grid>
           <Grid.Col span={{ base: 12, sm: 4, md: 3 }}>
@@ -153,7 +159,7 @@ const ChatPage = ({ socket }) => {
                 channel={activeChannel}
                 messages={messages.filter(({ channelId }) => channelId === activeChannel.id)}
               />
-            ) : <Text>Каналов пока нет</Text>}
+            ) : <Text>{t("channels.empty")}</Text>}
           </Grid.Col>
         </Grid>
       )}
