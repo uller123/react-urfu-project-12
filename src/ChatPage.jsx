@@ -14,42 +14,30 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { useAuthStore } from "./authStore.js";
+import ChannelDialog from "./ChannelDialog.jsx";
+import ChannelList from "./ChannelList.jsx";
 import {
+  cacheChannel,
   cacheMessage,
   chatCollectionQuery,
-  chatMessagesQuery,
-  refreshMessages,
+  refreshChat,
+  removeCachedChannel,
 } from "./chatQueries.js";
 import { useChatStore } from "./chatStore.js";
 import MessageForm from "./MessageForm.jsx";
 
-const ChannelList = ({ channels, activeChannelId, onSelect }) => (
-  <Paper component="nav" aria-label="Каналы" withBorder p="md" radius="md">
-    <Title order={2} size="h4" mb="sm">Каналы</Title>
-    <Stack gap="xs">
-      {channels.map(({ id, name }) => (
-        <Button
-          key={id}
-          justify="start"
-          variant={id === activeChannelId ? "light" : "subtle"}
-          aria-pressed={id === activeChannelId}
-          onClick={() => onSelect(id)}
-        >
-          # {name}
-        </Button>
-      ))}
-    </Stack>
-  </Paper>
-);
-
 const ChannelChat = ({ channel, messages }) => (
   <Paper component="section" aria-label="Чат" withBorder p="md" radius="md">
     <Stack mih={360}>
-      <Title order={2} size="h3"># {channel.name}</Title>
+      <Title order={2} size="h3" style={{ overflowWrap: "anywhere" }}># {channel.name}</Title>
 
-      <ScrollArea.Autosize mah={440}>
+      <ScrollArea.Autosize mah={440} scrollbars="y" offsetScrollbars="present">
         {messages.length > 0 ? (
-          <List listStyleType="none" spacing="sm">
+          <List
+            listStyleType="none"
+            spacing="sm"
+            style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}
+          >
             {messages.map(({ id, username, body }) => (
               <List.Item key={id}>
                 <Text span fw={600}>{username}</Text>{" "}
@@ -89,29 +77,43 @@ const ChatPage = ({ socket }) => {
   const token = useAuthStore((state) => state.token);
   const username = useAuthStore((state) => state.username);
   const activeChannelId = useChatStore((state) => state.activeChannelId);
-  const selectChannel = useChatStore((state) => state.selectChannel);
+  const dialog = useChatStore((state) => state.dialog);
+  const syncChannels = useChatStore((state) => state.syncChannels);
   const channelsQuery = useQuery(chatCollectionQuery("channels", { username, token }));
-  const messagesQuery = useQuery(chatMessagesQuery({ username, token }));
+  const messagesQuery = useQuery(chatCollectionQuery("messages", { username, token }));
   const queryClient = useQueryClient();
+  const { data: channels } = channelsQuery;
+  const { data: messages } = messagesQuery;
 
   useEffect(() => {
     const onMessage = (message) => cacheMessage(queryClient, username, message);
-    const onConnect = () => refreshMessages(queryClient, username);
+    const onChannelChanged = (channel) => cacheChannel(queryClient, username, channel);
+    const onChannelRemoved = ({ id }) => removeCachedChannel(queryClient, username, id);
+    const onConnect = () => refreshChat(queryClient, username);
 
     socket.on("newMessage", onMessage);
+    socket.on("newChannel", onChannelChanged);
+    socket.on("renameChannel", onChannelChanged);
+    socket.on("removeChannel", onChannelRemoved);
     socket.on("connect", onConnect);
 
     return () => {
       socket.off("newMessage", onMessage);
+      socket.off("newChannel", onChannelChanged);
+      socket.off("renameChannel", onChannelChanged);
+      socket.off("removeChannel", onChannelRemoved);
       socket.off("connect", onConnect);
     };
   }, [socket, username, queryClient]);
 
-  const { data: channels } = channelsQuery;
-  const { data: messages } = messagesQuery;
+  useEffect(() => {
+    if (channels) syncChannels(channels);
+  }, [channels, syncChannels]);
+
   const activeChannel = channels?.find(({ id }) => id === activeChannelId)
     ?? channels?.find(({ name }) => name === "general")
     ?? channels?.[0];
+  const dialogChannel = channels?.find(({ id }) => id === dialog?.channelId);
 
   const loadFailed = (!channels && channelsQuery.isError) || (!messages && messagesQuery.isError);
   const isLoading = !channels || !messages;
@@ -140,23 +142,28 @@ const ChatPage = ({ socket }) => {
         </Stack>
       )}
       {!loadFailed && isLoading && <Text role="status">Загружаем данные чата…</Text>}
-      {!isLoading && !activeChannel && <Text>Каналов пока нет</Text>}
-      {!isLoading && activeChannel && (
+      {!isLoading && (
         <Grid>
           <Grid.Col span={{ base: 12, sm: 4, md: 3 }}>
-            <ChannelList
-              channels={channels}
-              activeChannelId={activeChannel.id}
-              onSelect={selectChannel}
-            />
+            <ChannelList channels={channels} activeChannelId={activeChannel?.id} />
           </Grid.Col>
           <Grid.Col span={{ base: 12, sm: 8, md: 9 }}>
-            <ChannelChat
-              channel={activeChannel}
-              messages={messages.filter(({ channelId }) => channelId === activeChannel.id)}
-            />
+            {activeChannel ? (
+              <ChannelChat
+                channel={activeChannel}
+                messages={messages.filter(({ channelId }) => channelId === activeChannel.id)}
+              />
+            ) : <Text>Каналов пока нет</Text>}
           </Grid.Col>
         </Grid>
+      )}
+      {dialog && (dialog.type === "create" || dialogChannel) && (
+        <ChannelDialog
+          key={`${dialog.type}:${dialog.channelId}`}
+          dialog={dialog}
+          channel={dialogChannel}
+          channels={channels}
+        />
       )}
     </Container>
   );
