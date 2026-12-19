@@ -15,7 +15,9 @@ const MessageForm = ({ channelId }) => {
     mutationFn: (message) => postMessage(token, message),
     networkMode: "always",
     retry: false,
-    onSuccess: (message) => cacheMessage(queryClient, username, message),
+    onSuccess: (message) => {
+      if (useAuthStore.getState().token === token) cacheMessage(queryClient, username, message);
+    },
   });
 
   const send = ({ body }) => {

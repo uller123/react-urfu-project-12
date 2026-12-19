@@ -3,6 +3,7 @@ import { create } from "zustand";
 export const useChatStore = create((set) => ({
   activeChannelId: null,
   dialog: null,
+  resetChat: () => set({ activeChannelId: null, dialog: null }),
   selectChannel: (activeChannelId) => set({ activeChannelId }),
   openDialog: (type, channelId = null) => set({ dialog: { type, channelId } }),
   closeDialog: (dialog) => set((state) => state.dialog === dialog ? { dialog: null } : state),

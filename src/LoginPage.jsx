@@ -1,45 +1,22 @@
-import { Button, Container, Paper, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Anchor, Button, Container, Paper, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
 
-import { useAuthStore } from "./authStore.js";
+import { useAuthSubmit } from "./authRequest.js";
 
 const LoginPage = () => {
   const form = useForm({ initialValues: { username: "", password: "" } });
   const [submitError, setSubmitError] = useState(null);
-  const setSession = useAuthStore((state) => state.setSession);
-  const navigate = useNavigate();
+  const login = useAuthSubmit("login", (error) => {
+    setSubmitError(error.status === 401
+      ? "Неверные имя пользователя или пароль"
+      : "Не удалось войти. Попробуйте ещё раз.");
+  });
 
-  const handleLogin = async (credentials) => {
+  const handleLogin = (credentials) => {
     setSubmitError(null);
-
-    try {
-      const response = await fetch("/api/v1/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(credentials),
-      });
-
-      if (response.status === 401) {
-        setSubmitError("Неверные имя пользователя или пароль");
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error("Login request failed");
-      }
-
-      const session = await response.json();
-      if (typeof session.token !== "string" || !session.token) {
-        throw new Error("Login response did not contain a token");
-      }
-
-      setSession(session);
-      navigate("/", { replace: true });
-    } catch {
-      setSubmitError("Не удалось войти. Попробуйте ещё раз.");
-    }
+    return login(credentials);
   };
 
   return (
@@ -68,6 +45,7 @@ const LoginPage = () => {
           />
           {submitError && <Text c="red" role="alert">{submitError}</Text>}
           <Button type="submit" loading={form.submitting}>Войти</Button>
+          <Anchor component={Link} to="/signup">Регистрация</Anchor>
         </Stack>
       </Paper>
     </Container>

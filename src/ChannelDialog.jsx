@@ -61,6 +61,8 @@ const ChannelDialog = ({ dialog, channel, channels }) => {
     networkMode: "always",
     retry: false,
     onSuccess: (result) => {
+      if (useAuthStore.getState().token !== token) return;
+
       if (type === "create") {
         cacheChannel(queryClient, username, result);
         selectChannel(result.id);
