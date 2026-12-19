@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes } from "react-router";
 
 import AppHeader from "./AppHeader.jsx";
-import { useAuthStore } from "./authStore.js";
+import { useAuthStore } from "./appStores.js";
 import ChatPage from "./ChatPage.jsx";
 import LoginPage from "./LoginPage.jsx";
 import NotFoundPage from "./NotFoundPage.jsx";

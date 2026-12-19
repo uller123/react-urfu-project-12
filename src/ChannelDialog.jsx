@@ -3,7 +3,7 @@ import { hasLength, useForm } from "@mantine/form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { useAuthStore } from "./authStore.js";
+import { useAppStores, useAuthStore, useChatStore } from "./appStores.js";
 import {
   cacheChannel,
   createChannel,
@@ -12,7 +12,6 @@ import {
   removeCachedChannel,
   renameChannel,
 } from "./chatQueries.js";
-import { useChatStore } from "./chatStore.js";
 import { showToast } from "./notifications.js";
 import { filterProfanity } from "./profanityFilter.js";
 
@@ -38,6 +37,7 @@ const operations = {
 
 const ChannelDialog = ({ dialog, channel, channels }) => {
   const { t } = useTranslation();
+  const { authStore, notificationsStore } = useAppStores();
   const token = useAuthStore((state) => state.token);
   const username = useAuthStore((state) => state.username);
   const selectChannel = useChatStore((state) => state.selectChannel);
@@ -69,7 +69,7 @@ const ChannelDialog = ({ dialog, channel, channels }) => {
     networkMode: "always",
     retry: false,
     onSuccess: (result) => {
-      if (useAuthStore.getState().token !== token) return;
+      if (authStore.getState().token !== token) return;
 
       if (type === "create") {
         cacheChannel(queryClient, username, result);
@@ -80,7 +80,7 @@ const ChannelDialog = ({ dialog, channel, channels }) => {
         void refreshChat(queryClient, username);
       }
       closeDialog(dialog);
-      showToast(t, successKey, { color: "teal" });
+      showToast(notificationsStore, t, successKey, { color: "teal" });
     },
   });
 

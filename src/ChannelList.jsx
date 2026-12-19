@@ -1,7 +1,7 @@
 import { ActionIcon, Button, Group, Menu, Paper, ScrollArea, Stack, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
-import { useChatStore } from "./chatStore.js";
+import { useChatStore } from "./appStores.js";
 
 const ChannelMenu = ({ channel }) => {
   const { t } = useTranslation();
@@ -12,7 +12,8 @@ const ChannelMenu = ({ channel }) => {
       <Menu.Target>
         <ActionIcon
           variant="subtle"
-          aria-label={t("channels.manageNamed", { name: channel.name })}
+          aria-label={t("channels.manage")}
+          aria-description={channel.name}
           title={t("channels.manage")}
           style={{ flexShrink: 0 }}
         >

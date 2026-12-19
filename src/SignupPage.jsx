@@ -55,6 +55,7 @@ const SignupPage = () => {
             name="username"
             autoComplete="username"
             required
+            withAsterisk={false}
             readOnly={form.submitting}
             {...form.getInputProps("username")}
           />
@@ -64,6 +65,7 @@ const SignupPage = () => {
             type="password"
             autoComplete="new-password"
             required
+            withAsterisk={false}
             readOnly={form.submitting}
             {...form.getInputProps("password")}
           />
@@ -73,6 +75,7 @@ const SignupPage = () => {
             type="password"
             autoComplete="new-password"
             required
+            withAsterisk={false}
             readOnly={form.submitting}
             {...form.getInputProps("confirmPassword")}
           />

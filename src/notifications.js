@@ -1,24 +1,34 @@
-import { notifications } from "@mantine/notifications";
+import { hideNotification, showNotification } from "@mantine/notifications";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-export const showToast = (t, key, { color = "red", ...options } = {}) =>
-  notifications.show({
+import { useAppStores } from "./appStores.js";
+
+export const showToast = (store, t, key, { color = "red", ...options } = {}) => {
+  const isError = color === "red";
+
+  return showNotification({
     ...options,
     color,
     message: t(key),
-    role: color === "red" ? "alert" : "status",
+    role: isError ? "alert" : "status",
+    title: isError ? t("notifications.connectionError") : undefined,
     closeButtonProps: { "aria-label": t("actions.closeNotification") },
-  });
+  }, store);
+};
 
 const networkToastId = "network-unavailable";
 
 export const useNetworkToast = (socket, isAuthenticated) => {
   const { t } = useTranslation();
+  const { notificationsStore } = useAppStores();
 
   useEffect(() => {
-    const hideToast = () => notifications.hide(networkToastId);
-    const showNetworkToast = (key) => showToast(t, key, { id: networkToastId, autoClose: false });
+    const hideToast = () => hideNotification(networkToastId, notificationsStore);
+    const showNetworkToast = (key) => showToast(notificationsStore, t, key, {
+      id: networkToastId,
+      autoClose: false,
+    });
     const onOffline = () => {
       hideToast();
       showNetworkToast("notifications.offline");
@@ -54,5 +64,5 @@ export const useNetworkToast = (socket, isAuthenticated) => {
       }
       hideToast();
     };
-  }, [socket, isAuthenticated, t]);
+  }, [socket, isAuthenticated, notificationsStore, t]);
 };

@@ -3,11 +3,12 @@ import { useForm } from "@mantine/form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { useAuthStore } from "./authStore.js";
+import { useAppStores, useAuthStore } from "./appStores.js";
 import { cacheMessage, postMessage } from "./chatQueries.js";
 
 const MessageForm = ({ channelId }) => {
   const { t } = useTranslation();
+  const { authStore } = useAppStores();
   const token = useAuthStore((state) => state.token);
   const username = useAuthStore((state) => state.username);
   const queryClient = useQueryClient();
@@ -18,7 +19,7 @@ const MessageForm = ({ channelId }) => {
     networkMode: "always",
     retry: false,
     onSuccess: (message) => {
-      if (useAuthStore.getState().token === token) cacheMessage(queryClient, username, message);
+      if (authStore.getState().token === token) cacheMessage(queryClient, username, message);
     },
   });
 

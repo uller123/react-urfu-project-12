@@ -14,7 +14,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useAuthStore } from "./authStore.js";
+import { useAuthStore, useChatStore } from "./appStores.js";
 import ChannelDialog from "./ChannelDialog.jsx";
 import ChannelList from "./ChannelList.jsx";
 import {
@@ -24,7 +24,6 @@ import {
   refreshChat,
   removeCachedChannel,
 } from "./chatQueries.js";
-import { useChatStore } from "./chatStore.js";
 import MessageForm from "./MessageForm.jsx";
 
 const ChannelChat = ({ channel, messages }) => {

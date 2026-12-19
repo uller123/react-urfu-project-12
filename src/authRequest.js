@@ -2,8 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 
-import { useAuthStore } from "./authStore.js";
-import { useChatStore } from "./chatStore.js";
+import { useAppStores } from "./appStores.js";
 
 const requestSession = async (action, credentials, signal) => {
   const response = await fetch(`/api/v1/${action}`, {
@@ -27,6 +26,7 @@ const requestSession = async (action, credentials, signal) => {
 
 export const useAuthSubmit = (action, onError) => {
   const pendingRequest = useRef(null);
+  const { authStore, chatStore } = useAppStores();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -44,8 +44,8 @@ export const useAuthSubmit = (action, onError) => {
       if (request.signal.aborted) return;
 
       queryClient.clear();
-      useChatStore.getState().resetChat();
-      useAuthStore.getState().setSession(session);
+      chatStore.getState().resetChat();
+      authStore.getState().setSession(session);
       navigate("/", { replace: true });
     } catch (error) {
       if (!request.signal.aborted) onError(error);
