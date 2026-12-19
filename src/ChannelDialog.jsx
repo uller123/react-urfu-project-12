@@ -14,6 +14,7 @@ import {
 } from "./chatQueries.js";
 import { useChatStore } from "./chatStore.js";
 import { showToast } from "./notifications.js";
+import { filterProfanity } from "./profanityFilter.js";
 
 const nameRange = { min: 3, max: 20 };
 
@@ -54,7 +55,7 @@ const ChannelDialog = ({ dialog, channel, channels }) => {
         const lengthError = validateLength(value);
         if (lengthError) return lengthError;
 
-        const name = value.trim().toLowerCase();
+        const name = filterProfanity(value.trim()).toLowerCase();
         const duplicate = channels.some((item) =>
           item.id !== channelId && item.name.toLowerCase() === name,
         );

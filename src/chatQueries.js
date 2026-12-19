@@ -1,5 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { filterProfanity } from "./profanityFilter.js";
+
+const filterMessage = (message) => ({ ...message, body: filterProfanity(message.body) });
+const filterChannel = (channel) => ({ ...channel, name: filterProfanity(channel.name) });
+
+const filters = { channels: filterChannel, messages: filterMessage };
+
 const chatRequest = async (path, token, options) => {
   const response = await fetch(`/api/v1/${path}`, {
     ...options,
@@ -45,7 +52,7 @@ export const chatCollectionQuery = (collection, { username, token }) =>
       const previous = client.getQueryData(queryKey);
       const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(15000)]);
       const snapshot = await chatRequest(collection, token, { signal: requestSignal });
-      return reconcileSnapshot(snapshot, previous, client.getQueryData(queryKey));
+      return reconcileSnapshot(snapshot.map(filters[collection]), previous, client.getQueryData(queryKey));
     },
     retry: 1,
   });
@@ -55,15 +62,16 @@ export const refreshChat = (queryClient, username) =>
 
 export const cacheMessage = (queryClient, username, message) => {
   queryClient.setQueryData(collectionKey(username, "messages"), (messages = []) =>
-    messages.some(({ id }) => id === message.id) ? messages : [...messages, message],
+    messages.some(({ id }) => id === message.id) ? messages : [...messages, filterMessage(message)],
   );
 };
 
 export const cacheChannel = (queryClient, username, channel) => {
+  const filtered = filterChannel(channel);
   queryClient.setQueryData(collectionKey(username, "channels"), (channels = []) =>
     channels.some(({ id }) => id === channel.id)
-      ? channels.map((item) => item.id === channel.id ? channel : item)
-      : [...channels, channel],
+      ? channels.map((item) => item.id === channel.id ? filtered : item)
+      : [...channels, filtered],
   );
 };
 
@@ -98,9 +106,11 @@ const changeChat = (path, token, method, data) =>
     signal: AbortSignal.timeout(15000),
   });
 
-export const postMessage = (token, message) => changeChat("messages", token, "POST", message);
-export const createChannel = (token, name) => changeChat("channels", token, "POST", { name });
+export const postMessage = (token, message) =>
+  changeChat("messages", token, "POST", filterMessage(message));
+export const createChannel = (token, name) =>
+  changeChat("channels", token, "POST", { name: filterProfanity(name) });
 export const renameChannel = (token, id, name) =>
-  changeChat(`channels/${encodeURIComponent(id)}`, token, "PATCH", { name });
+  changeChat(`channels/${encodeURIComponent(id)}`, token, "PATCH", { name: filterProfanity(name) });
 export const deleteChannel = (token, id) =>
   changeChat(`channels/${encodeURIComponent(id)}`, token, "DELETE");
