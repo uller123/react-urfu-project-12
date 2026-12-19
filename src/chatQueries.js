@@ -43,7 +43,8 @@ export const chatCollectionQuery = (collection, { username, token }) =>
     queryKey: collectionKey(username, collection),
     queryFn: async ({ client, queryKey, signal }) => {
       const previous = client.getQueryData(queryKey);
-      const snapshot = await chatRequest(collection, token, { signal });
+      const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(15000)]);
+      const snapshot = await chatRequest(collection, token, { signal: requestSignal });
       return reconcileSnapshot(snapshot, previous, client.getQueryData(queryKey));
     },
     retry: 1,

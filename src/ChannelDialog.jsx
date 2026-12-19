@@ -13,20 +13,24 @@ import {
   renameChannel,
 } from "./chatQueries.js";
 import { useChatStore } from "./chatStore.js";
+import { showToast } from "./notifications.js";
 
 const nameRange = { min: 3, max: 20 };
 
 const operations = {
   create: {
     titleKey: "channels.add",
+    successKey: "notifications.channelCreated",
     run: (token, _id, name) => createChannel(token, name),
   },
   rename: {
     titleKey: "channels.renameTitle",
+    successKey: "notifications.channelRenamed",
     run: renameChannel,
   },
   remove: {
     titleKey: "channels.removeTitle",
+    successKey: "notifications.channelRemoved",
     run: deleteChannel,
   },
 };
@@ -39,7 +43,7 @@ const ChannelDialog = ({ dialog, channel, channels }) => {
   const closeDialog = useChatStore((state) => state.closeDialog);
   const queryClient = useQueryClient();
   const { type, channelId } = dialog;
-  const { titleKey, run } = operations[type];
+  const { titleKey, successKey, run } = operations[type];
   const isRemoving = type === "remove";
   const validateLength = hasLength(nameRange, t("validation.lengthRange", nameRange));
 
@@ -75,6 +79,7 @@ const ChannelDialog = ({ dialog, channel, channels }) => {
         void refreshChat(queryClient, username);
       }
       closeDialog(dialog);
+      showToast(t, successKey, { color: "teal" });
     },
   });
 

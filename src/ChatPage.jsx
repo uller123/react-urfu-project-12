@@ -138,7 +138,7 @@ const ChatPage = ({ socket }) => {
       </Group>
       {loadFailed && (
         <Stack align="start">
-          <Text role="alert" c="red">{t("chat.loadFailed")}</Text>
+          <Text c="red">{t("chat.loadFailed")}</Text>
           <Button
             onClick={retryLoad}
             loading={channelsQuery.isFetching || messagesQuery.isFetching}

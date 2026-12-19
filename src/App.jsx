@@ -6,11 +6,13 @@ import { useAuthStore } from "./authStore.js";
 import ChatPage from "./ChatPage.jsx";
 import LoginPage from "./LoginPage.jsx";
 import NotFoundPage from "./NotFoundPage.jsx";
+import { useNetworkToast } from "./notifications.js";
 import SignupPage from "./SignupPage.jsx";
 
 const App = ({ socket }) => {
   const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
+  useNetworkToast(socket, Boolean(token));
 
   return (
     <>
