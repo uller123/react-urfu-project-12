@@ -39,11 +39,11 @@ const ChannelList = ({ channels, activeChannelId }) => {
         <Title order={2} size="h4">{t("channels.list")}</Title>
         <ActionIcon
           variant="light"
-          aria-label={t("channels.add")}
+          aria-description={t("channels.add")}
           title={t("channels.add")}
           onClick={() => openDialog("create")}
         >
-          <span aria-hidden="true">+</span>
+          +
         </ActionIcon>
       </Group>
       <ScrollArea.Autosize mah={440} scrollbars="y" offsetScrollbars="present">

@@ -38,6 +38,7 @@
   },
   "chat": {
     "region": "Чат",
+    "channelTitle": "Канал «{{name}}»",
     "connected": "Подключено",
     "connecting": "Подключение к чату…",
     "loading": "Загружаем данные чата…",

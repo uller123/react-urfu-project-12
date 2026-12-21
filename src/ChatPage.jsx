@@ -32,7 +32,7 @@ const ChannelChat = ({ channel, messages }) => {
   return (
     <Paper component="section" aria-label={t("chat.region")} withBorder p="md" radius="md">
       <Stack mih={360}>
-        <Title order={2} size="h3" style={{ overflowWrap: "anywhere" }}>{t("channels.nameFormat", { name: channel.name })}</Title>
+        <Title order={2} size="h3" style={{ overflowWrap: "anywhere" }}>{t("chat.channelTitle", { name: channel.name })}</Title>
 
         <ScrollArea.Autosize mah={440} scrollbars="y" offsetScrollbars="present">
           {messages.length > 0 ? (
